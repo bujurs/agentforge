@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentForge — Architecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0a0a0f; }
+        .layer { border: 1px solid #2e2e3e; background: #12121a; border-radius: 12px; padding: 20px; margin: 10px 0; }
+        .arrow { color: #6366f1; font-size: 24px; text-align: center; }
+        .node { background: #1e1e2e; border: 1px solid #2e2e3e; border-radius: 8px; padding: 12px; text-align: center; }
+        .node-accent { border-color: #6366f1; box-shadow: 0 0 15px rgba(99, 102, 241, 0.2); }
+        .gradient-text { background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body class="bg-[#0a0a0f] text-gray-200 min-h-screen p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold text-center mb-2 gradient-text">AgentForge Architecture</h1>
+        <p class="text-center text-gray-500 mb-8">Multi-Agent Orchestration Platform — System Design</p>
+
+        <!-- Presentation Layer -->
+        <div class="layer">
+            <h2 class="text-lg font-semibold text-cyan-400 mb-3">🖥️ Presentation Layer</h2>
+            <div class="grid grid-cols-3 gap-4">
+                <div class="node">
+                    <div class="text-sm font-medium text-blue-400">Dashboard UI</div>
+                    <div class="text-xs text-gray-500 mt-1">Tailwind CSS + Chart.js</div>
+                </div>
+                <div class="node">
+                    <div class="text-sm font-medium text-blue-400">REST API</div>
+                    <div class="text-xs text-gray-500 mt-1">FastAPI + Pydantic</div>
+                </div>
+                <div class="node">
+                    <div class="text-sm font-medium text-blue-400">WebSocket</div>
+                    <div class="text-xs text-gray-500 mt-1">Real-time Updates</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">▼</div>
+
+        <!-- Orchestration Layer -->
+        <div class="layer">
+            <h2 class="text-lg font-semibold text-purple-400 mb-3">⚡ Orchestration Engine</h2>
+            <div class="grid grid-cols-4 gap-4">
+                <div class="node node-accent">
+                    <div class="text-sm font-medium text-purple-400">EventBus</div>
+                    <div class="text-xs text-gray-500 mt-1">Pub/Sub System</div>
+                </div>
+                <div class="node node-accent">
+                    <div class="text-sm font-medium text-purple-400">TaskGraph</div>
+                    <div class="text-xs text-gray-500 mt-1">DAG Scheduler</div>
+                </div>
+                <div class="node node-accent">
+                    <div class="text-sm font-medium text-purple-400">WorkflowEngine</div>
+                    <div class="text-xs text-gray-500 mt-1">Pipeline Manager</div>
+                </div>
+                <div class="node node-accent">
+                    <div class="text-sm font-medium text-purple-400">MetricsCollector</div>
+                    <div class="text-xs text-gray-500 mt-1">Analytics</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">▼</div>
+
+        <!-- Agent Layer -->
+        <div class="layer">
+            <h2 class="text-lg font-semibold text-green-400 mb-3">🤖 Agent Layer</h2>
+            <div class="grid grid-cols-4 gap-4">
+                <div class="node">
+                    <div class="text-2xl mb-1">🔍</div>
+                    <div class="text-sm font-medium text-green-400">Researcher</div>
+                    <div class="text-xs text-gray-500">Web Search · Analysis</div>
+                </div>
+                <div class="node">
+                    <div class="text-2xl mb-1">💻</div>
+                    <div class="text-sm font-medium text-green-400">Coder</div>
+                    <div class="text-xs text-gray-500">Generate · Debug</div>
+                </div>
+                <div class="node">
+                    <div class="text-2xl mb-1">📝</div>
+                    <div class="text-sm font-medium text-green-400">Reviewer</div>
+                    <div class="text-xs text-gray-500">Review · QA</div>
+                </div>
+                <div class="node">
+                    <div class="text-2xl mb-1">⚡</div>
+                    <div class="text-sm font-medium text-green-400">Executor</div>
+                    <div class="text-xs text-gray-500">Run · Validate</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">▼</div>
+
+        <!-- Tool Layer -->
+        <div class="layer">
+            <h2 class="text-lg font-semibold text-orange-400 mb-3">🔧 Tool Registry</h2>
+            <div class="grid grid-cols-4 gap-4">
+                <div class="node">
+                    <div class="text-sm font-medium text-orange-400">WebSearch</div>
+                    <div class="text-xs text-gray-500">API Integration</div>
+                </div>
+                <div class="node">
+                    <div class="text-sm font-medium text-orange-400">CodeExec</div>
+                    <div class="text-xs text-gray-500">Sandboxed Runner</div>
+                </div>
+                <div class="node">
+                    <div class="text-sm font-medium text-orange-400">FileOps</div>
+                    <div class="text-xs text-gray-500">Read · Write · List</div>
+                </div>
+                <div class="node">
+                    <div class="text-sm font-medium text-orange-400">Custom Tools</div>
+                    <div class="text-xs text-gray-500">Plugin System</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">▼</div>
+
+        <!-- Data Layer -->
+        <div class="layer">
+            <h2 class="text-lg font-semibold text-yellow-400 mb-3">💾 Data Layer</h2>
+            <div class="grid grid-cols-3 gap-4">
+                <div class="node">
+                    <div class="text-sm font-medium text-yellow-400">AgentMemory</div>
+                    <div class="text-xs text-gray-500">Short-term + Long-term</div>
+                </div>
+                <div class="node">
+                    <div class="text-sm font-medium text-yellow-400">EventHistory</div>
+                    <div class="text-xs text-gray-500">Audit Log</div>
+                </div>
+                <div class="node">
+                    <div class="text-sm font-medium text-yellow-400">Metrics Store</div>
+                    <div class="text-xs text-gray-500">Time-series Data</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 text-center text-xs text-gray-600">
+            <p>AgentForge v2.0 — Multi-Agent Orchestration Platform</p>
+            <p class="mt-1">Python 3.11+ · FastAPI · asyncio · Event-Driven Architecture</p>
+        </div>
+    </div>
+</body>
+</html>

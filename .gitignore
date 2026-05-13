@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.eggs/
+*.egg-info/
+dist/
+build/
+frames/
+*.mp4
+*.png
+.pytest_cache/
+.mypy_cache/

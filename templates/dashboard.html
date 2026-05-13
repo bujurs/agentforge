@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentForge — Multi-Agent Orchestration Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'forge': {
+                            'bg': '#0a0a0f',
+                            'card': '#12121a',
+                            'border': '#1e1e2e',
+                            'accent': '#6366f1',
+                            'accent2': '#8b5cf6',
+                            'success': '#22c55e',
+                            'warning': '#f59e0b',
+                            'danger': '#ef4444',
+                            'text': '#e2e8f0',
+                            'muted': '#64748b',
+                        }
+                    },
+                    fontFamily: {
+                        'mono': ['JetBrains Mono', 'monospace'],
+                        'sans': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0a0a0f; }
+        .glow { box-shadow: 0 0 20px rgba(99, 102, 241, 0.15); }
+        .glow-accent { box-shadow: 0 0 30px rgba(139, 92, 246, 0.2); }
+        .pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #12121a; }
+        ::-webkit-scrollbar-thumb { background: #2e2e3e; border-radius: 3px; }
+        .agent-card { transition: all 0.2s; }
+        .agent-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99, 102, 241, 0.15); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .status-idle { background: #64748b; }
+        .status-thinking { background: #f59e0b; animation: pulse 1s infinite; }
+        .status-executing { background: #6366f1; animation: pulse 0.5s infinite; }
+        .status-completed { background: #22c55e; }
+        .status-error { background: #ef4444; }
+        .chart-container { position: relative; height: 200px; }
+    </style>
+</head>
+<body class="bg-forge-bg text-forge-text min-h-screen">
+    <!-- Header -->
+    <header class="border-b border-forge-border bg-forge-card/80 backdrop-blur-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-forge-accent to-forge-accent2 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-forge-accent to-forge-accent2 bg-clip-text text-transparent">
+                    AgentForge
+                </h1>
+                <span class="text-xs px-2 py-1 bg-forge-accent/20 text-forge-accent rounded-full font-mono">v2.0</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <span class="status-dot status-completed"></span>
+                    <span class="text-sm text-forge-muted">System Online</span>
+                </div>
+                <button onclick="runDemo()" class="px-4 py-2 bg-gradient-to-r from-forge-accent to-forge-accent2 rounded-lg text-sm font-medium hover:opacity-90 transition">
+                    ▶ Run Demo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="bg-forge-card border border-forge-border rounded-xl p-4 glow">
+                <div class="text-forge-muted text-sm mb-1">Active Agents</div>
+                <div class="text-3xl font-bold text-forge-accent" id="active-agents">4</div>
+                <div class="text-xs text-forge-success mt-1">↑ All operational</div>
+            </div>
+            <div class="bg-forge-card border border-forge-border rounded-xl p-4">
+                <div class="text-forge-muted text-sm mb-1">Tasks Completed</div>
+                <div class="text-3xl font-bold text-forge-success" id="tasks-completed">127</div>
+                <div class="text-xs text-forge-muted mt-1">Last 24h: 23</div>
+            </div>
+            <div class="bg-forge-card border border-forge-border rounded-xl p-4">
+                <div class="text-forge-muted text-sm mb-1">Tokens Used</div>
+                <div class="text-3xl font-bold text-forge-accent2" id="tokens-used">48.2K</div>
+                <div class="text-xs text-forge-muted mt-1">Avg per task: 380</div>
+            </div>
+            <div class="bg-forge-card border border-forge-border rounded-xl p-4">
+                <div class="text-forge-muted text-sm mb-1">Success Rate</div>
+                <div class="text-3xl font-bold text-forge-success" id="success-rate">94.5%</div>
+                <div class="text-xs text-forge-muted mt-1">↑ 2.3% from last week</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-3 gap-6">
+            <!-- Left: Agent Panel -->
+            <div class="col-span-2 space-y-6">
+                <!-- Agents Grid -->
+                <div class="bg-forge-card border border-forge-border rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold">🤖 Agent Fleet</h2>
+                        <button onclick="createAgent()" class="px-3 py-1.5 bg-forge-accent/20 text-forge-accent rounded-lg text-sm hover:bg-forge-accent/30 transition">
+                            + New Agent
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4" id="agents-grid">
+                        <!-- Agent cards populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Workflow Execution -->
+                <div class="bg-forge-card border border-forge-border rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold">⚡ Workflow Engine</h2>
+                        <select id="workflow-select" class="bg-forge-bg border border-forge-border rounded-lg px-3 py-1.5 text-sm">
+                            <option value="research_and_write">Research & Write</option>
+                            <option value="code_review">Code Review Pipeline</option>
+                            <option value="brainstorm">Brainstorm</option>
+                        </select>
+                    </div>
+                    <div class="space-y-3" id="workflow-tasks">
+                        <!-- Tasks populated by JS -->
+                    </div>
+                    <button onclick="executeWorkflow()" class="mt-4 w-full py-2.5 bg-gradient-to-r from-forge-accent to-forge-accent2 rounded-lg text-sm font-medium hover:opacity-90 transition">
+                        Execute Workflow
+                    </button>
+                </div>
+
+                <!-- Metrics Charts -->
+                <div class="bg-forge-card border border-forge-border rounded-xl p-5">
+                    <h2 class="text-lg font-semibold mb-4">📊 Performance Metrics</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="chart-container">
+                            <canvas id="durationChart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="tokensChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Event Feed & Controls -->
+            <div class="space-y-6">
+                <!-- Task Input -->
+                <div class="bg-forge-card border border-forge-border rounded-xl p-5">
+                    <h2 class="text-lg font-semibold mb-4">🎯 Submit Task</h2>
+                    <div class="space-y-3">
+                        <input type="text" id="task-title" placeholder="Task title..." 
+                            class="w-full bg-forge-bg border border-forge-border rounded-lg px-3 py-2 text-sm focus:border-forge-accent focus:outline-none">
+                        <textarea id="task-description" placeholder="Describe the task..." rows="3"
+                            class="w-full bg-forge-bg border border-forge-border rounded-lg px-3 py-2 text-sm focus:border-forge-accent focus:outline-none resize-none"></textarea>
+                        <select id="task-agent" class="w-full bg-forge-bg border border-forge-border rounded-lg px-3 py-2 text-sm">
+                            <option value="">Auto-assign agent</option>
+                            <option value="researcher">Research Agent</option>
+                            <option value="coder">Coder Agent</option>
+                            <option value="reviewer">Reviewer Agent</option>
+                            <option value="executor">Executor Agent</option>
+                        </select>
+                        <button onclick="submitTask()" class="w-full py-2 bg-forge-accent rounded-lg text-sm font-medium hover:bg-forge-accent/90 transition">
+                            Submit Task
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Event Feed -->
+                <div class="bg-forge-card border border-forge-border rounded-xl p-5">
+                    <h2 class="text-lg font-semibold mb-4">📡 Live Events</h2>
+                    <div class="space-y-2 max-h-96 overflow-y-auto" id="event-feed">
+                        <!-- Events populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Agent Communication -->
+                <div class="bg-forge-card border border-forge-border rounded-xl p-5">
+                    <h2 class="text-lg font-semibold mb-4">💬 Agent Messages</h2>
+                    <div class="space-y-2 max-h-64 overflow-y-auto" id="message-feed">
+                        <!-- Messages populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
